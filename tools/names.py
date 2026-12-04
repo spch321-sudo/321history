@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # 人名中英對照（福音派教會通用譯名）。ALIAS：統一寫法；NAMES：(中文寫法們, 英文)。
 import re
-ALIAS=[('雅他那修','亞他那修'),('阿他那修','亞他那修'),('阿利烏','亞流'),('格理翰','葛培理'),('懷特腓','懷特菲爾德'),
+ALIAS=[('雅他那修','亞他那修'),('阿他那修','亞他那修'),('阿利烏','亞流'),('格理翰','葛理翰'),('葛培理','葛理翰'),('戴克理先','戴克里先'),('懷特腓','懷特菲爾德'),
  ('莫妮卡','摩尼加'),('大巴西流','巴西流'),('克理威廉','威廉·克理'),('查理·司布真','查爾斯·司布真'),('查理·芬尼','查爾斯·芬尼'),
  ('約翰·司托德','約翰·斯托得'),('司托德','斯托得'),('菲利普·施本納','菲利普·雅各·施本爾'),('托馬斯·阿奎那','多瑪斯·阿奎那'),('揚·胡斯','約翰·胡斯'),
  ('喬治·懷特','喬治·懷特')]
@@ -11,7 +11,7 @@ N=[(['馬丁·路德','路德'],'Martin Luther'),(['約翰·加爾文','加爾�
 (['約翰·牛頓','牛頓'],'John Newton'),(['威廉·威伯福斯','威伯福斯'],'William Wilberforce'),(['查爾斯·芬尼','芬尼'],'Charles Finney'),
 (['查爾斯·司布真','司布真'],'Charles Spurgeon'),(['慕迪'],'Dwight L. Moody'),(['施特勞斯'],'David Friedrich Strauss'),(['威爾豪森'],'Julius Wellhausen'),
 (['達爾文'],'Charles Darwin'),(['查爾斯·帕漢','帕漢'],'Charles Parham'),(['威廉·西摩','西摩'],'William J. Seymour'),(['丹尼斯·班尼特'],'Dennis Bennett'),
-(['約翰·斯科普斯','斯科普斯'],'John T. Scopes'),(['布萊恩'],'William Jennings Bryan'),(['葛培理'],'Billy Graham'),(['哈羅德·奧肯加'],'Harold Ockenga'),
+(['約翰·斯科普斯','斯科普斯'],'John T. Scopes'),(['布萊恩'],'William Jennings Bryan'),(['葛理翰'],'Billy Graham'),(['哈羅德·奧肯加'],'Harold Ockenga'),
 (['卡爾·亨利'],'Carl F. H. Henry'),(['迪特里希·潘霍華','潘霍華'],'Dietrich Bonhoeffer'),(['巴特'],'Karl Barth'),(['約翰·斯托得'],'John Stott'),
 (['約翰·穆德'],'John R. Mott'),(['西門·金邦古','金邦古'],'Simon Kimbangu'),(['羅伯特·馬禮遜','馬禮遜'],'Robert Morrison'),(['利瑪竇'],'Matteo Ricci'),
 (['阿羅本'],'Alopen'),(['伯駕','彼得·帕克'],'Peter Parker'),(['狄考文'],'Calvin Mateer'),(['洪秀全'],'Hong Xiuquan'),(['宋尚節'],'John Sung'),
@@ -27,7 +27,7 @@ N=[(['馬丁·路德','路德'],'Martin Luther'),(['約翰·加爾文','加爾�
 (['多瑪斯·阿奎那','阿奎那'],'Thomas Aquinas'),(['克萊沃的伯納','伯納'],'Bernard of Clairvaux'),(['賓根的希爾德加德','希爾德加德'],'Hildegard of Bingen'),
 (['艾克哈特'],'Meister Eckhart'),(['托馬斯·肯皮斯'],'Thomas à Kempis'),(['亞西西的方濟','方濟'],'Francis of Assisi'),(['格列高利七世'],'Pope Gregory VII'),
 (['亨利四世'],'Henry IV'),(['英諾森三世'],'Pope Innocent III'),(['烏爾班二世'],'Pope Urban II'),(['洪伯特'],'Cardinal Humbert'),
-(['君士坦丁'],'Constantine'),(['李錫尼'],'Licinius'),(['狄奧多西'],'Theodosius'),(['戴克理先'],'Diocletian'),(['尼祿'],'Nero'),(['德修'],'Decius'),
+(['君士坦丁'],'Constantine'),(['李錫尼'],'Licinius'),(['狄奧多西'],'Theodosius'),(['戴克里先'],'Diocletian'),(['哈德良'],'Hadrian'),(['尼祿'],'Nero'),(['德修'],'Decius'),
 (['塔西佗'],'Tacitus'),(['普林尼'],'Pliny the Younger'),(['圖拉真'],'Trajan'),(['革利免'],'Clement of Rome'),(['伊格那丟'],'Ignatius of Antioch'),
 (['坡旅甲'],'Polycarp'),(['游斯丁'],'Justin Martyr'),(['愛任紐'],'Irenaeus'),(['馬吉安'],'Marcion'),(['德爾圖良'],'Tertullian'),(['優西比烏'],'Eusebius'),
 (['布蘭蒂娜'],'Blandina'),(['帕佩圖亞'],'Perpetua'),(['亞流'],'Arius'),(['亞他那修'],'Athanasius'),(['奧古斯丁'],'Augustine'),(['摩尼加'],'Monica'),
