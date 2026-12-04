@@ -341,6 +341,7 @@ function share(t){if(navigator.share){navigator.share({text:t}).catch(function()
 /* voice */
 var AUD=null;
 function speak(t){
+ t=String(t).replace(/（[A-Za-z][^）]*）/g,'');
  if(AUD){try{AUD.pause()}catch(e){}AUD=null}
  toast('朗讀中…');
  fetch(CFG.ttsEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:CFG.ttsVoice,rate:'+0%',sil:140,silc:140,sile:260,text:t.slice(0,1500)})})
