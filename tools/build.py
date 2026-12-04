@@ -49,6 +49,8 @@ open(OUT+'/version.json','w').write('{"v":"%s"}'%VER)
 sw=open(APP+'/sw.js',encoding='utf-8').read().replace('__VER__',VER)
 open(OUT+'/sw.js','w',encoding='utf-8').write(sw)
 shutil.copy(APP+'/manifest.json',OUT+'/manifest.json')
+for f in ('t2s.json','peerjs.min.js'):
+    shutil.copy(APP+'/'+f,OUT+'/'+f)
 shutil.copytree(APP+'/img',OUT+'/img')
 # icons
 cv=Image.open(APP+'/img/cover-tc.jpg')

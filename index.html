@@ -85,10 +85,20 @@ body.sepia{--bg:#f4ecd8;--card:#fbf5e6;--ink:#4a3b26;--sub:#7a6a50;--line:#dccfa
 .fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fu button{border:1px solid var(--gold);background:none;color:var(--gold);border-radius:16px;padding:4px 12px;font-size:.84em}
 #spk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:35;background:var(--brown);color:#fff;border-radius:999px;padding:6px 8px 6px 16px;display:none;align-items:center;gap:8px;font-size:.84em;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #spk button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:50%;width:30px;height:30px}
+[data-c=gold]{background:rgba(217,177,104,.5)}[data-c=green]{background:rgba(111,174,113,.35)}[data-c=blue]{background:rgba(108,147,209,.32)}[data-c=pink]{background:rgba(229,143,160,.35)}[data-c=purple]{background:rgba(164,138,201,.35)}[data-c=maroon]{background:rgba(140,74,78,.3)}[data-c=brown]{background:rgba(138,103,64,.3)}[data-c=charcoal]{background:rgba(84,83,78,.25)}
+.sn{cursor:pointer;border-radius:3px}.sn sup.hn{color:var(--gold);font-size:.7em}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.sw i{width:30px;height:30px;border-radius:50%;border:2px solid transparent;display:block}.sw i.on{border-color:var(--ink)}
+.aud{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.aud button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 12px;font-size:.84em}.aud button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.crchip{position:fixed;top:calc(56px + env(safe-area-inset-top));right:8px;z-index:12;background:linear-gradient(135deg,#1f3b73,#5b3a8c);color:#fff;border:0;border-radius:16px;padding:4px 12px;font-size:.78em}
+.crchip.wait{opacity:.7}.crchip.off{background:#b8892e}
+.cr-pt{outline:3px solid #5b3a8c;outline-offset:2px;border-radius:4px;animation:crp 1.6s ease 2}@keyframes crp{50%{outline-color:transparent}}
+.crcode{font-size:2em;letter-spacing:.2em;text-align:center;font-weight:700;color:var(--gold)}
+body.crScreen header,body.crScreen nav.tabs{display:none}body.crScreen main{padding-top:10px}body.crScreen{--fs:26px}
+header{gap:2px;padding-left:8px;padding-right:8px}header h1{font-size:.95em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header button{padding:4px 5px;font-size:.95em}
 </style>
 </head>
 <body>
-<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fm" aria-label="縮小字體">A−</button><button id="fp" aria-label="放大字體">A＋</button><button id="dk" aria-label="切換主題">☾</button></header>
+<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fm" aria-label="縮小字體">A−</button><button id="fp" aria-label="放大字體">A＋</button><button id="dk" aria-label="切換主題">☾</button><button id="lg" aria-label="語言">繁</button><button id="crb" aria-label="共讀">📡</button></header>
 <main id="m"></main><div id="spk"><span id="spt"></span><button id="spp" aria-label="停止">■</button></div>
 <nav class="tabs" id="nav">
 <button data-t="home" class="on"><b>📖</b>課程</button>
@@ -105,7 +115,7 @@ var M=$('m'),IDX=null,VS={},CACHE={},ST,tab='home',cur=null,sub='core';
 var KEY='h321';
 function load(){try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){ST={}}
  ST.L=ST.L||{};ST.fs=ST.fs||18;ST.notes=ST.notes||{};ST.col=ST.col||{};ST.name=ST.name||'';ST.hl=ST.hl||{};}
-var HLMODE=false;
+var HLMODE=false,T2S=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function LS(n){return ST.L[n]||(ST.L[n]={q:null,tries:0,hw:[],commit:'',rate:[0,0,0,0,0],read:false,doneAt:0})}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -116,6 +126,29 @@ function rich(s){
  var h=esc(s).replace(RX,function(a,b,c,v,e){var bk=FULLB[b]||b;return '<span class="ref" data-r="'+bk+' '+c+':'+v+(e?'-'+e:'')+'">'+a+'</span>'});
  return h.replace(/\n/g,'<br>');
 }
+var ENX={'課程':'Lessons','時間軸':'Timeline','見證人卡冊':'Witnesses','我的':'Me','繁殖卡':'Card','學員本':'Student','小家本':'Small group','教師本':'Teacher','講章':'Sermon','自評包':'Self-check','全部展開':'Expand all','全部收合':'Collapse all','返回':'Back','送出':'Send','收合':'Fold','朗讀':'Read aloud','🔊 朗讀':'🔊 Read aloud','複製':'Copy','儲存':'Save','刪除':'Delete','關閉':'Close','問小智':'Ask Xiaozhi','這一句':'This sentence','小智回答對象':'Xiaozhi audience','我的學習':'My learning','各課狀態':'Lesson status','備份與換手機':'Backup','關於':'About','檢查更新':'Check update','強制更新':'Force update','我的畫線':'My highlights','我的筆記':'My notes','小家討論題':'Discussion questions','帶領小提醒':'Leader tips','逐字稿':'Full text','大綱版':'Outline','開場':'Opening','結語與禱告':'Closing and prayer','321 應用':'321 application','史料與年代分級':'Source grading','各方看法（爭議點）':'Views (disputed points)','待核實清單':'To verify','本課測驗解答':'Quiz answers','成人':'Adult','青少年':'Teen','兒童':'Kids','慕道友':'Seeker','草稿':'Draft','從第 1 課開始':'Start lesson 1','看見神在教會歷史中的作為':'God at work in church history','耶穌是我的榜樣・聖經是我的準則・聖靈是我的引導':'Jesus my example · Bible my standard · Spirit my guide','共讀':'Read together','我來帶領':'I will lead','加入':'Join','結束共讀':'End','離開':'Leave','已複製':'Copied','已儲存':'Saved','已刪除':'Deleted','朗讀中…（再按一次可停止）':'Reading… (tap again to stop)','已有新版本，點這裡立即更新':'New version — tap to update','已是最新版本':'Up to date','思考中…':'Thinking…','主題：明亮':'Theme: light','主題：深色':'Theme: dark','主題：護眼':'Theme: sepia'};
+var ENR=[[/^已完成 (\d+) \/ 40 課$/,'$1 / 40 lessons done'],[/^繼續：第 (\d+) 課$/,'Continue: lesson $1'],[/^第 (\d+) 課$/,'Lesson $1'],[/^你：/,'You: ']];
+function cv(t){if(ST.lang!=='zs'||!T2S)return t;return String(t).replace(/[\u3400-\u9fff]/g,function(c){return T2S[c]||c})}
+function loc1(t){
+ if(ST.lang==='zs')return cv(t);
+ if(ST.lang==='en'){var k=t.trim();if(!k)return t;if(ENX[k]!==undefined)return t.replace(k,ENX[k]);for(var i=0;i<ENR.length;i++)if(ENR[i][0].test(k))return t.replace(k,k.replace(ENR[i][0],ENR[i][1]))}
+ return t}
+var LOCING=false;
+function locNode(root){
+ if(LOCING)return;LOCING=true;var zh=ST.lang==='zh';
+ try{var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n,L=[];
+  while(n=w.nextNode()){var p=n.parentNode&&n.parentNode.nodeName;if(p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA')continue;L.push(n)}
+  L.forEach(function(n){if(n._o===undefined||n.nodeValue!==n._l)n._o=n.nodeValue;var v=zh?n._o:loc1(n._o);n._l=v;if(v!==n.nodeValue)n.nodeValue=v});
+  [].forEach.call((root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label]'):[]),function(e){['placeholder','aria-label'].forEach(function(a){var v=e.getAttribute(a);if(!v)return;var k='_o'+a;if(e[k]===undefined||v!==e['_l'+a])e[k]=v;var x=zh?e[k]:loc1(e[k]);e['_l'+a]=x;if(x!==v)e.setAttribute(a,x)})});
+ }catch(e){}
+ LOCING=false}
+var locT=null;
+new MutationObserver(function(){if(!ST||ST.lang==='zh')return;clearTimeout(locT);locT=setTimeout(function(){locNode(document.body)},20)}).observe(document.body,{childList:true,subtree:true});
+function applyLang(){var l=ST.lang||'zh';document.documentElement.setAttribute('lang',l==='en'?'en':(l==='zs'?'zh-Hans':'zh-Hant'));$('lg').textContent=l==='zh'?'繁':(l==='zs'?'简':'EN')}
+function setLang(l){
+ stopSpeak();ST.lang=l;save();
+ function done(){applyLang();if(cur!==null)openLesson(cur,sub);else go(tab);locNode(document.body)}
+ if(l==='zs'&&!T2S)getJSON('t2s.json').then(function(m){T2S=m;done()}).catch(function(){done()});else done()}
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.parentNode&&d.parentNode.removeChild(d)},2000)}
 function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function lesson(n){var k=('0'+n).slice(-2);if(CACHE[k])return Promise.resolve(CACHE[k]);return getJSON('L'+k+'.json').then(function(j){CACHE[k]=j;return j})}
@@ -174,7 +207,7 @@ function renderLesson(L){
  var h='<div class="sub">'+SUBS.map(function(s){return '<button data-s="'+s[0]+'" class="'+(sub===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('')+'</div>';
  h+='<div class="note">'+esc(L.era)+'　｜　主軸：'+esc(L.axis)+'</div>';
  if(L.draft)h+='<div class="note warn">本課為依空中團契異象與 321 理念代擬的草稿，由主耀修正定稿後為準。</div>';
- h+='<div id="body"'+(sub==='core'&&HLMODE?' class="hlm"':'')+'></div>';
+ h+='<div id="body"></div>';
  M.innerHTML=h;
  [].forEach.call(M.querySelectorAll('.sub button'),function(b){b.onclick=function(){sub=b.getAttribute('data-s');renderLesson(L);window.scrollTo(0,0)}});
  var B=$('body');B.innerHTML=({card:vCard,core:vCore,live:vLive,full:vFull,sermon:vSermon,eval:vEval})[sub](L);
@@ -182,17 +215,45 @@ function renderLesson(L){
  if(!LS(L.n).read&&sub==='core'){LS(L.n).read=true;save()}
 }
 function sents(txt,key,n){
- var arr=ST.hl[n]||[],parts=String(txt).match(/[^。！？；]+[。！？；]?|[^。！？；]+$/g)||[txt],i,o='';
- for(i=0;i<parts.length;i++){var id=key+i;o+='<span class="sn'+(arr.indexOf(id)>=0?' hl':'')+'" data-id="'+id+'">'+rich(parts[i])+'</span>'}
+ var arr=HL(n),parts=String(txt).match(/[^。！？；]+[。！？；]?|[^。！？；]+$/g)||[txt],i,o='';
+ for(i=0;i<parts.length;i++){var id=key+i;var r=arr[id];o+='<span class="sn'+(r?' hl':'')+'" data-id="'+id+'"'+(r?' data-c="'+r.c+'"':'')+'>'+rich(parts[i])+(r&&r.n?'<sup class="hn">✎</sup>':'')+'</span>'}
  return o;
 }
+function HL(n){ST.h2=ST.h2||{};return ST.h2[n]||(ST.h2[n]={})}
+function migrateHL(){if(ST.hmig)return;ST.h2=ST.h2||{};var k;for(k in ST.hl){var a=ST.hl[k];if(a&&a.length){var o=HL(k);a.forEach(function(id){if(!o[id])o[id]={c:'gold',n:''}})}}ST.hmig=1;save()}
+var HCOL=['gold','green','blue','pink','purple','maroon','brown','charcoal'];
 document.addEventListener('click',function(e){
- if(!HLMODE||cur===null)return;var t=e.target;
+ if(cur===null)return;var t=e.target;
  if(t.classList&&t.classList.contains('ref'))return;
  while(t&&!(t.classList&&t.classList.contains('sn')))t=t.parentNode;
- if(!t)return;var id=t.getAttribute('data-id'),a=ST.hl[cur]||(ST.hl[cur]=[]),p=a.indexOf(id);
- if(p>=0)a.splice(p,1);else a.push(id);t.classList.toggle('hl');save();
+ if(!t)return;openHl(t);
+ if(window.crPoint)crPoint(t.getAttribute('data-id'));
 });
+function openHl(el){
+ var id=el.getAttribute('data-id'),n=cur,o=HL(n),r=o[id],txt=el.textContent.replace(/✎/g,'').trim();
+ if(!r){r=o[id]={c:'gold',n:'',t:txt};save();el.setAttribute('data-c','gold');el.classList.add('hl')}
+ r.t=txt;
+ var d=document.createElement('div');d.className='mod';
+ d.innerHTML='<div class="box"><h4>這一句</h4><div class="q1" style="font-style:italic">「'+esc(txt)+'」</div><div class="sw">'+HCOL.map(function(c){return '<i data-c="'+c+'" class="'+(r.c===c?'on':'')+'"></i>'}).join('')+'</div><textarea id="hln" placeholder="默想：這一句，神對我說什麼？">'+esc(r.n||'')+'</textarea><div class="row" style="margin-top:10px"><button class="btn sm" data-x="save">儲存</button><button class="btn sm ghost" data-x="ask">問小智</button><button class="btn sm ghost" data-x="rd">🔊 朗讀</button><button class="btn sm ghost" data-x="cp">複製</button><button class="btn sm ghost" data-x="del">刪除</button><button class="btn sm ghost" data-x="x">關閉</button></div></div>';
+ document.body.appendChild(d);
+ function close(){if(d.parentNode)d.parentNode.removeChild(d)}
+ function paint(){el.setAttribute('data-c',r.c);el.classList.add('hl');var sp=el.querySelector('sup.hn');if(r.n&&!sp)el.insertAdjacentHTML('beforeend','<sup class="hn">✎</sup>');if(!r.n&&sp)sp.parentNode.removeChild(sp)}
+ d.onclick=function(e){
+  var t=e.target;if(t===d){r.n=$('hln').value;save();paint();close();return}
+  if(t.tagName==='I'&&t.getAttribute('data-c')){r.c=t.getAttribute('data-c');save();paint();[].forEach.call(d.querySelectorAll('.sw i'),function(i){i.classList.toggle('on',i===t)});return}
+  var x=t.getAttribute&&t.getAttribute('data-x');if(!x)return;
+  if(x==='save'){r.n=$('hln').value;save();paint();close();toast('已儲存')}
+  else if(x==='x'){r.n=$('hln').value;save();paint();close()}
+  else if(x==='del'){delete o[id];save();el.removeAttribute('data-c');el.classList.remove('hl');var sp=el.querySelector('sup.hn');if(sp)sp.parentNode.removeChild(sp);close();toast('已刪除')}
+  else if(x==='cp'){copy(txt)}
+  else if(x==='rd'){speak(txt,'這一句')}
+  else if(x==='ask'){r.n=$('hln').value;save();paint();close();askAbout('請就這句話幫我默想與應用：「'+txt+'」')}
+ };
+}
+function askAbout(q){
+ function go2(){var b=$('ask');if(b&&!$('aq'))b.click();setTimeout(function(){if($('aq')){$('aq').value=q;$('as').click();try{$('aib').scrollIntoView()}catch(e){}}},50)}
+ if(sub!=='core'||!$('ask')){sub='core';lesson(cur).then(function(L){renderLesson(L);go2()})}else go2();
+}
 function sec(t,body){return '<div class="card"><h3>'+t+'</h3>'+body+'</div>'}
 function ul(a){return '<ul class="t">'+a.map(function(x){return '<li>'+rich(x)+'</li>'}).join('')+'</ul>'}
 function vCard(L){
@@ -205,7 +266,6 @@ function bindCard(L){
 }
 function vCore(L){
  var c=L.core,h='';
- h+='<div class="row"><button class="btn sm'+(HLMODE?'':' ghost')+'" id="hlb">🖍 畫線：'+(HLMODE?'開（點句子標記）':'關')+'</button></div>';
  h+=sec('① 時代與地圖','<p>'+sents(c.map,'m',L.n)+'</p>');
  if(c.scene){h+=sec('② 歷史現場',c.scene.map(function(p,i){return '<p>'+sents(p,'c'+i+'_',L.n)+'</p>'}).join(''))}
  h+=sec((c.scene?'③ 重點回顧':'② 故事'),'<p>'+sents(c.story,'s',L.n)+'</p>');
@@ -219,7 +279,6 @@ function vCore(L){
  return h;
 }
 function bindCore(L){
- $('hlb').onclick=function(){HLMODE=!HLMODE;renderLesson(L)};
  var t=$('nt');t.oninput=function(){ST.notes[L.n]=t.value;save()};
  $('rd').onclick=function(){speak(L.core.story,'第 '+L.n+' 課　'+L.t)};
  $('ask').onclick=function(){askBox(L)};
@@ -248,7 +307,7 @@ function vSermon(L){
  if(s.full&&s.full.length){
   s.full.forEach(function(t){
    if(t.indexOf('## ')===0){full+='<h3 style="margin:18px 0 6px;font-size:1.08em">'+rich(t.slice(3))+'</h3>'}
-   else{full+='<p>'+rich(t)+'</p>';tx.push(t)}
+   else{full+='<p>'+sents(t,'z'+tx.length+'_',L.n)+'</p>';tx.push(t)}
   });
  }
  var out='';
@@ -380,7 +439,7 @@ function ttsEl(){if(!TT.el){TT.el=new Audio();TT.el.setAttribute('playsinline','
 function ttsFetch(k,g){
  if(TT.pre[k])return TT.pre[k];
  var txt=TT.q[k],n=0;
- function go(){return fetch(CFG.ttsEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:CFG.ttsVoice,rate:'+0%',sil:140,silc:140,sile:260,text:txt})})
+ function go(){return fetch(CFG.ttsEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:(ST.lang==='zs'?'zh-CN-Yunfan:DragonHDLatestNeural':CFG.ttsVoice),rate:'+0%',sil:140,silc:140,sile:260,text:txt})})
   .then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){if(!b||b.byteLength<128)throw 0;return URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))})
   .catch(function(){if(n++<2)return new Promise(function(ok){setTimeout(ok,800*n)}).then(go);throw 0})}
  return TT.pre[k]=go();
@@ -402,12 +461,12 @@ function ttsNext(g){
   var pr=el.play();if(pr&&pr.catch)pr.catch(function(){TT.i++;ttsNext(g)});
  }).catch(function(){
   if(g!==TT.gen)return;
-  if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(TT.q[k]);u.lang='zh-TW';u.rate=.95;u.onend=function(){TT.i++;ttsNext(g)};u.onerror=u.onend;speechSynthesis.speak(u)}
+  if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(TT.q[k]);u.lang=(ST.lang==='zs'?'zh-CN':'zh-TW');u.rate=.95;u.onend=function(){TT.i++;ttsNext(g)};u.onerror=u.onend;speechSynthesis.speak(u)}
   else{toast('此裝置無法朗讀');stopSpeak()}
  });
 }
 function speak(t,title){
- var was=TT.on;stopSpeak();
+ t=cv(t);var was=TT.on;stopSpeak();
  if(was&&TT.last===t){TT.last=null;return}
  TT.last=t;
  var q=ttsChunks(ttsPrep(t));if(!q.length)return;
@@ -422,6 +481,12 @@ $('spp').onclick=stopSpeak;
 /* 小智 */
 var SYS='你是「小智」，321教會歷史課程的學習助教。用繁體中文、溫暖簡短回答。原則：1) 史實與年代誠實，不確定就說不確定，並區分確定、學者多主張、傳說；2) 不編造引文與數字；3) 宗派爭議各方陳述其自我理解，不下定論；4) 苦難與逼迫議題不說教、不追問；5) 引用聖經用和合本並標明章節；6) 最後可用一句話連結321理念（無己、讓耶穌作王），但不勉強。若涉及自傷或危機，請溫柔建議尋求身邊牧者與專業協助。';
 var ASKBUSY=false;
+var AUDS=[['adult','🧑','成人'],['teen','🧒','青少年'],['kid','🧸','兒童'],['seeker','🌱','慕道友']];
+var AUDSYS={adult:'對象：成人。口氣成熟、溫暖、真誠。',teen:'對象：青少年。像朋友聊天，幽默風趣，可以有一點梗，但不說教、不輕浮，不拿神和聖經開玩笑。',kid:'對象：兒童。非常淺顯、短句、像說故事，一句只講一件事，不用艱深名詞。',seeker:'對象：慕道友。站在還不是基督徒的人的立場，從他的處境與疑問切入；用最平常的話，不用教會與神學術語（必須用時馬上用生活的話解釋）；誠實、尊重、不說教、不施壓、不要求現在就相信；一定給一兩個這星期自己就能試的小步驟；禱告只當作「若你願意，可以這樣對神說」的邀請。'};
+var FUA={adult:['這一課的故事，怎麼用在我今天的生活？','請用一個比喻幫我記住這一課。','這一課最容易有什麼誤解？','帶小家時，我可以問大家哪三個問題？'],teen:['這跟我在學校、朋友之間有什麼關係？','能不能用一個遊戲或電影的比喻講這一課？','這一課最讓人誤會的地方是什麼？','我今天可以試的一個小挑戰是什麼？'],kid:['可以用小故事再講一次嗎？','這一課教我什麼好習慣？','我可以怎麼向神說一句小禱告？','在家裡我可以做什麼？'],seeker:['如果我還不信，這一課跟我有什麼關係？','這件事為什麼對今天的人還重要？','我這星期可以怎麼試著去了解？','如果我有疑問，可以怎麼誠實地問？']};
+function audBtns(){var a=ST.aud||'adult';return AUDS.map(function(x){return '<button data-a="'+x[0]+'" class="'+(a===x[0]?'on':'')+'">'+x[1]+' '+x[2]+'</button>'}).join('')}
+function setAud(a){ST.aud=a;save();toast('小智對象：'+AUDS.filter(function(x){return x[0]===a})[0][2])}
+function langTail(){return ST.lang==='zs'?'\n請一律用简体中文回答。':(ST.lang==='en'?'\nAnswer in English (the course material is in Chinese; explain it in English).':'')}
 function mdr(t){
  var h=esc(t).replace(/^#{1,6} ?(.+)$/gm,'<h4>$1</h4>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^&gt; ?(.+)$/gm,'<blockquote>$1</blockquote>');
  h=h.replace(/((?:^[-•] ?.+\n?)+)/gm,function(m){return '<ul>'+m.trim().split('\n').map(function(x){return '<li>'+x.replace(/^[-•] ?/,'')+'</li>'}).join('')+'</ul>'});
@@ -430,8 +495,7 @@ function mdr(t){
 }
 function askBox(L){
  var b=$('aib'),hist=[];
- var FU=['這一課的故事，怎麼用在我今天的生活？','請用一個比喻幫我記住這一課。','這一課最容易有什麼誤解？','帶小家時，我可以問大家哪三個問題？'];
- b.innerHTML='<div class="note warn">小智是 AI，回答可能有誤；史料請以教師本分級與正式書籍為準。</div><input type="text" id="aq" placeholder="問一個關於這一課的問題…"><div class="row" style="margin-top:8px"><button class="btn sm" id="as">送出</button><button class="btn sm ghost" id="afold">收合</button></div><div id="aa" style="margin-top:8px"></div>';
+ b.innerHTML='<div class="note warn">小智是 AI，回答可能有誤；史料請以教師本分級與正式書籍為準。</div><div class="aud" id="aud1">'+audBtns()+'</div><input type="text" id="aq" placeholder="問一個關於這一課的問題…"><div class="row" style="margin-top:8px"><button class="btn sm" id="as">送出</button><button class="btn sm ghost" id="afold">收合</button></div><div id="aa" style="margin-top:8px"></div>';
  function longA(el){return (el.getAttribute('data-len')|0)>200}
  function foldEl(el,f){if(!longA(el))return;el.classList.toggle('fold',f);var m=el.querySelector('.more');if(m)m.textContent=f?'展開全文 ▾':'收合 ▴'}
  function ask(q){
@@ -444,7 +508,7 @@ function askBox(L){
   var msgs=hist.slice(-6).concat([{role:'user',content:q}]),acc='',tries=0;
   function call(extra){
    var ms=extra?msgs.concat([{role:'assistant',content:acc},{role:'user',content:'請從中斷處直接接著寫完，不要重複前面已寫的內容。'}]):msgs;
-   return fetch(CFG.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.aiModel,max_tokens:900,system:SYS+'\n\n'+ctx,messages:ms})})
+   return fetch(CFG.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.aiModel,max_tokens:900,system:SYS+'\n'+(AUDSYS[ST.aud||'adult'])+langTail()+'\n\n'+ctx,messages:ms})})
    .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
     var t=(j.content&&j.content[0]&&j.content[0].text)||(j.choices&&j.choices[0]&&j.choices[0].message.content)||'';
     var sr=j.stop_reason||(j.choices&&j.choices[0]&&j.choices[0].finish_reason)||'';
@@ -463,11 +527,12 @@ function askBox(L){
    d.querySelector('[data-a=rd]').onclick=function(){speak(acc,'小智回答')};
    d.querySelector('[data-a=cp]').onclick=function(){copy(acc)};
    var f=document.createElement('div');f.className='fu';
-   FU.slice(0,3).forEach(function(x){var bt=document.createElement('button');bt.textContent=x;bt.onclick=function(){ask(x)};f.appendChild(bt)});
+   (FUA[ST.aud||'adult']).slice(0,3).forEach(function(x){var bt=document.createElement('button');bt.textContent=x;bt.onclick=function(){ask(x)};f.appendChild(bt)});
    a.appendChild(f);
    try{d.scrollIntoView({block:'nearest'})}catch(e){}
   }).catch(function(){d.querySelector('.md').textContent=acc||'目前連不上小智，請稍後再試。'}).then(function(){ASKBUSY=false});
  }
+ [].forEach.call($('aud1').querySelectorAll('button'),function(b){b.onclick=function(){setAud(b.getAttribute('data-a'));[].forEach.call($('aud1').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})}});
  $('as').onclick=function(){ask($('aq').value.trim())};
  $('aq').onkeydown=function(e){if(e.keyCode===13){e.preventDefault();ask($('aq').value.trim())}};
  $('afold').onclick=function(){var n=0;[].forEach.call($('aa').querySelectorAll('.ans'),function(e){if(longA(e)){foldEl(e,true);n++}});toast(n?'已收合所有長回答':'目前沒有需要收合的回答')};
@@ -513,10 +578,15 @@ function me(){
  h+='<div class="card"><h3>各課狀態</h3><div style="display:flex;flex-wrap:wrap;gap:6px">';
  for(i=1;i<=40;i++){var s2=ST.L[i];var c=isDone(i)?'var(--ok)':(s2&&s2.q!==null?'var(--gold)':'var(--line)');h+='<span data-n="'+i+'" style="width:36px;height:36px;border-radius:50%;background:'+c+';color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8em">'+i+'</span>'}
  h+='</div><div class="ex">綠＝完成，金＝已測驗未完成，灰＝未開始</div></div>';
+ var hs=[],hn;for(hn in (ST.h2||{})){for(var hid in ST.h2[hn]){var hr=ST.h2[hn][hid];if(hr&&hr.t)hs.push({n:+hn,id:hid,r:hr})}}
+ h+='<div class="card"><h3>我的畫線（'+hs.length+'）</h3>'+(hs.length?hs.slice(0,60).map(function(x,i){return '<div class="q" data-hj="'+x.n+'|'+(x.id.charAt(0)==='z'?'sermon':'core')+'" style="cursor:pointer"><span class="sn" data-c="'+x.r.c+'">'+esc(x.r.t)+'</span><div class="ex">第 '+x.n+' 課'+(x.r.n?'　✎ '+esc(x.r.n):'')+'</div></div>'}).join(''):'<p class="ex">閱讀時點一句話，就可以畫線、寫默想。</p>')+'</div>';
+ h+='<div class="card"><h3>小智回答對象</h3><div class="aud" id="aud2">'+audBtns()+'</div><p class="ex">小智的口氣會跟著對象調整。</p></div>';
  h+='<div class="card"><h3>助教／組長：解讀分享碼</h3><textarea id="dc" placeholder="貼上學員的分享碼（321H1:…）"></textarea><button class="btn sm" id="dd" style="margin-top:8px">解讀</button><div id="dr"></div></div>';
  h+='<div class="card"><h3>備份與換手機</h3><p class="ex">進度存在這支手機裡。換手機前請先匯出，再到新手機貼上匯入。</p><div class="row"><button class="btn sm" id="ex">匯出進度碼</button><button class="btn sm ghost" id="im">匯入</button></div><textarea id="bk" style="margin-top:8px" placeholder="匯出的進度碼會出現在這裡；匯入時貼在這裡"></textarea></div>';
  h+='<div class="card"><h3>關於</h3><p class="ex">321教會歷史・321學神院授課用。三個基礎：耶穌是我的榜樣、聖經是我的準則、聖靈是我的引導。經文採用和合本（公有領域）。版本 '+APPVER+'</p><div class="row"><button class="btn sm" id="cku">檢查更新</button><button class="btn sm ghost" id="hdu">強制更新</button></div><p class="ex">主題與字級：頂列「☾」切換 明亮／深色／護眼，「A−／A＋」調整字級。</p></div>';
  M.innerHTML=h;
+ [].forEach.call(M.querySelectorAll('[data-hj]'),function(e){e.onclick=function(){var p=e.getAttribute('data-hj').split('|');openLesson(+p[0],p[1])}});
+ [].forEach.call(M.querySelectorAll('#aud2 button'),function(b){b.onclick=function(){setAud(b.getAttribute('data-a'));[].forEach.call(M.querySelectorAll('#aud2 button'),function(x){x.classList.toggle('on',x===b)})}});
  [].forEach.call(M.querySelectorAll('span[data-n]'),function(e){e.onclick=function(){openLesson(+e.getAttribute('data-n'),'eval')}});
  $('cku').onclick=function(){checkUpdate(1)};$('hdu').onclick=function(){if(confirm('強制更新會清除本 App 的離線快取並重新下載，學習進度不受影響。要繼續嗎？')){UPD.pending=UPD.pending||'x';applyUpdate(true)}};
  $('dd').onclick=function(){var d=decode($('dc').value);$('dr').innerHTML=d?'<pre class="code">'+esc(cardTxt(d))+'</pre>':'<div class="note warn">這不是有效的分享碼。</div>'};
@@ -531,11 +601,106 @@ $('fm').onclick=function(){ST.fs=Math.max(15,ST.fs-1);save();applyFs();toast('�
 $('fp').onclick=function(){ST.fs=Math.min(30,ST.fs+1);save();applyFs();toast('字級 '+ST.fs)};
 var THEMES=['','dark','sepia'],THN=['明亮','深色','護眼'];
 function applyTheme(){var b=document.body;b.classList.remove('dark');b.classList.remove('sepia');var t=ST.theme||'';if(t)b.classList.add(t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#0f0c09':'#3b2a1a')}
+$('lg').onclick=function(){var o=['zh','zs','en'],n=o[(o.indexOf(ST.lang||'zh')+1)%3];setLang(n);toast({zh:'繁體中文',zs:'简体中文',en:'English（介面；課文仍為中文）'}[n])};
 $('dk').onclick=function(){var i=(THEMES.indexOf(ST.theme||'')+1)%3;ST.theme=THEMES[i];save();applyTheme();toast('主題：'+THN[i])};
+/* 共讀 */
+var CRC={role:'',code:'',peer:null,conns:[],host:null,last:null,retry:0,rt:null,manualAt:0,want:null,status:'',lastRx:0,screen:false},CRPFX='hist321-co-';
+function crSS(k,v){try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k)||'null');if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function crLoad(urls,test,cb){if(test()){cb(true);return}var i=0;(function nx(){if(i>=urls.length){cb(false);return}var sc=document.createElement('script');sc.src=urls[i++];sc.onload=function(){if(test())cb(true);else nx()};sc.onerror=nx;document.head.appendChild(sc)})()}
+function crPeer(cb){crLoad(['peerjs.min.js?v='+APPVER],function(){return !!window.Peer},function(ok){if(!ok)toast('共讀功能載入失敗，請確認網路');cb(ok)})}
+function crLive(){return CRC.conns.filter(function(c){return c.open})}
+function crUrl(c,scr){return location.origin+location.pathname+'?join='+c+(scr?'&screen=1':'')}
+function crCode(){var c='';for(var i=0;i<6;i++)c+=Math.floor(Math.random()*10);return c.charAt(0)==='0'?'1'+c.slice(1):c}
+function crBcast(m){if(CRC.role!=='host')return;m.ts=Date.now();if(m.t==='st')CRC.last=m;crLive().forEach(function(c){try{c.send(m)}catch(e){}})}
+function crSnap(pt){
+ if(CRC.role!=='host')return;
+ var mx=document.documentElement.scrollHeight-(window.innerHeight||600);
+ var m={t:'st',tab:tab,n:cur,sub:sub,f:mx>0?Math.round(window.scrollY/mx*1000)/1000:0};
+ if(pt)m.id=pt;crBcast(m)}
+function sheetOpen(){return !!document.querySelector('.mod')}
+window.crPoint=function(id){if(CRC.role==='host')crSnap(id)};
+function crHost(code,quiet){
+ crPeer(function(ok){if(!ok)return;crTear();CRC.role='host';CRC.code=code||crCode();CRC.status='connecting';crSS('cr321',{r:'host',c:CRC.code});crChip();
+  var p=CRC.peer=new Peer(CRPFX+CRC.code,{debug:0});
+  p.on('open',function(){CRC.retry=0;CRC.status='ok';crChip();if(!quiet)crSheet();crSnap()});
+  p.on('connection',function(c){CRC.conns.push(c);c.on('open',function(){crChip();toast('有一位加入共讀');crCount();if(CRC.last)try{c.send(CRC.last)}catch(e){}});
+   function dr(){CRC.conns=CRC.conns.filter(function(x){return x!==c});crChip();crCount()}c.on('close',dr);c.on('error',dr)});
+  p.on('disconnected',function(){if(CRC.role==='host'&&!p.destroyed)setTimeout(function(){try{p.reconnect()}catch(e){}},1500)});
+  p.on('error',function(e){if(CRC.role!=='host')return;if(e&&e.type==='unavailable-id'){if(CRC.retry++<25){clearTimeout(CRC.rt);CRC.rt=setTimeout(function(){crHost(CRC.code,true)},3000)}else{toast('共讀連線失敗');crEnd()}return}clearTimeout(CRC.rt);CRC.rt=setTimeout(function(){if(CRC.role==='host')crHost(CRC.code,true)},4000)});
+ })}
+function crJoin(code,scr){
+ code=String(code||'').replace(/\D/g,'');if(code.length!==6){toast('請輸入 6 位數共讀碼');return}
+ crPeer(function(ok){if(!ok)return;crTear();CRC.role='follow';CRC.code=code;CRC.status='connecting';CRC.first=true;CRC.misses=0;if(scr)CRC.screen=true;crSS('cr321',{r:'follow',c:code,s:CRC.screen?1:0});crChip();var m=document.querySelector('.mod');if(m)m.parentNode.removeChild(m);
+  if(CRC.screen)document.body.classList.add('crScreen');
+  var p=CRC.peer=new Peer({debug:0});p.on('open',crDial);
+  p.on('disconnected',function(){if(CRC.role==='follow'&&!p.destroyed)setTimeout(function(){try{p.reconnect()}catch(e){}},1500)});
+  p.on('error',function(e){if(CRC.role!=='follow')return;if(e&&e.type==='peer-unavailable'){CRC.misses++;if(CRC.first&&CRC.misses>=3){toast('找不到這個共讀房間，請確認共讀碼');crLeave(true);return}}crRedial(4000)});
+ })}
+function crRedial(ms){clearTimeout(CRC.rt);CRC.rt=setTimeout(function(){if(CRC.role==='follow')crDial()},ms||3000)}
+function crDial(){
+ var p=CRC.peer;if(!p||p.destroyed||CRC.role!=='follow')return;
+ if(p.disconnected){try{p.reconnect()}catch(e){}crRedial(3000);return}
+ try{if(CRC.host)CRC.host.close()}catch(e){}
+ var c=CRC.host=p.connect(CRPFX+CRC.code,{reliable:true});
+ var to=setTimeout(function(){if(!c.open&&CRC.role==='follow'&&CRC.host===c){try{c.close()}catch(e){}crRedial(1000)}},12000);
+ c.on('open',function(){clearTimeout(to);CRC.misses=0;CRC.lastRx=Date.now();CRC.status='ok';if(CRC.first){CRC.first=false;toast('已加入共讀，畫面會跟著帶領者')}crChip()});
+ c.on('data',function(m){CRC.lastRx=Date.now();if(CRC.status!=='ok'){CRC.status='ok';crChip()}if(!m)return;if(m.t==='st')crApply(m);else if(m.t==='end')crLeave()});
+ c.on('close',function(){clearTimeout(to);if(CRC.role==='follow'&&CRC.host===c){CRC.status='lost';crChip();crRedial(2500)}});
+ c.on('error',function(){});
+}
+function crApply(m){
+ CRC.want=m;
+ var same=(m.tab===tab&&m.n===cur&&(m.n===null||m.sub===sub));
+ if(!same){stopSpeak();CRC.manualAt=0;
+  if(m.n!=null){CRC.pend=m;openLesson(m.n,m.sub)}else{CRC.pend=m;go(m.tab)}return}
+ crPos(m)}
+function crPos(m){
+ if(!m||Date.now()-CRC.manualAt<5000)return;
+ var e=m.id?document.querySelector('.sn[data-id="'+m.id+'"]'):null;
+ if(e){[].forEach.call(document.querySelectorAll('.cr-pt'),function(x){x.classList.remove('cr-pt')});e.classList.add('cr-pt');try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){e.scrollIntoView()}return}
+ var mx=document.documentElement.scrollHeight-(window.innerHeight||600);window.scrollTo({top:Math.round(Math.max(0,mx)*(m.f||0)),behavior:'smooth'})}
+new MutationObserver(function(){if(!CRC.role)return;setTimeout(function(){if(CRC.role==='host')crSnap();else if(CRC.want&&CRC.pend){var m=CRC.want;CRC.pend=null;crPos(m)}},150)}).observe(M,{childList:true});
+var crT=null;window.addEventListener('scroll',function(){if(CRC.role==='host'){clearTimeout(crT);crT=setTimeout(function(){crSnap()},300)}},{passive:true});
+function crUser(){if(CRC.role==='follow'){CRC.manualAt=Date.now();crChip()}}
+window.addEventListener('touchmove',crUser,{passive:true});window.addEventListener('wheel',crUser,{passive:true});
+setInterval(function(){if(CRC.role==='host')crLive().forEach(function(c){try{c.send({t:'hb'})}catch(e){}});else if(CRC.role==='follow'&&CRC.host&&CRC.lastRx&&Date.now()-CRC.lastRx>15000){CRC.lastRx=0;CRC.status='lost';crChip();crDial()}},5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&CRC.role==='follow'&&CRC.status!=='ok')crDial();if(!document.hidden&&CRC.role==='host'&&CRC.peer&&CRC.peer.disconnected)try{CRC.peer.reconnect()}catch(e){}});
+function crTear(){clearTimeout(CRC.rt);try{if(CRC.peer)CRC.peer.destroy()}catch(e){}CRC.peer=null;CRC.conns=[];CRC.host=null;CRC.want=null}
+function crEnd(){crLive().forEach(function(c){try{c.send({t:'end'})}catch(e){}});setTimeout(function(){crTear();CRC.role='';CRC.code='';CRC.last=null;crSS('cr321',null);crChip();toast('共讀已結束')},300)}
+function crLeave(q){crTear();CRC.role='';CRC.code='';CRC.screen=false;document.body.classList.remove('crScreen');crSS('cr321',null);crChip();if(!q)toast('已離開共讀')}
+function crChip(){
+ var el=$('crchip');if(!CRC.role){if(el)el.parentNode.removeChild(el);return}
+ if(!el){el=document.createElement('button');el.id='crchip';el.className='crchip';el.onclick=function(){if(CRC.role==='follow'&&CRC.manualAt){CRC.manualAt=0;if(CRC.want)crApply(CRC.want);crChip();return}crSheet()};document.body.appendChild(el)}
+ var t,cls='crchip';
+ if(CRC.role==='host')t=CRC.status==='ok'?('共讀 '+CRC.code+' · '+crLive().length+' 人'):'連線中…';
+ else if(CRC.status!=='ok'){t=CRC.status==='lost'?'帶領者暫時離線，重新連線…':'連線中…';cls+=' wait'}
+ else if(CRC.manualAt){t='你自己捲動了 · 點這裡回到帶領處';cls+=' off'}else t='跟著帶領共讀';
+ el.className=cls;el.textContent='📡 '+t}
+function crCount(){var e=$('crcount');if(e){var n=crLive().length;e.textContent=n?('已有 '+n+' 人加入'):'等待弟兄姊妹加入…'}}
+function crSheet(){
+ var d=document.createElement('div');d.className='mod';var h='<div class="box"><h4>📡 一起共讀</h4>';
+ if(CRC.role==='host'){h+='<div class="ex">共讀碼</div><div class="crcode">'+CRC.code.slice(0,3)+' '+CRC.code.slice(3)+'</div><div id="crqr" style="text-align:center;margin:8px 0"></div><div class="ex" id="crcount" style="text-align:center"></div><div class="row" style="margin-top:8px"><button class="btn sm" data-x="inv">↗ 傳送邀請</button><button class="btn sm ghost" data-x="cpl">複製連結</button><button class="btn sm ghost" data-x="cps">複製投影連結</button></div><p class="ex">投影連結：在連接投影機的電腦開啟，會隱藏介面、放大字，自動跟著你。帶領者請保持 App 開著、螢幕不要關。</p><div class="row"><button class="btn sm ghost" data-x="end">■ 結束共讀</button><button class="btn sm ghost" data-x="x">關閉</button></div></div>'}
+ else if(CRC.role==='follow'){h+='<div class="crcode">'+CRC.code.slice(0,3)+' '+CRC.code.slice(3)+'</div><div class="row"><button class="btn sm" data-x="back">回到帶領處</button><button class="btn sm ghost" data-x="leave">離開共讀</button><button class="btn sm ghost" data-x="x">關閉</button></div></div>'}
+ else{h+='<p class="ex">開一個共讀房間，把共讀碼或連結傳給弟兄姊妹。他們的畫面會跟著你翻到同一課、同一句。</p><button class="btn" data-x="host" style="display:block;width:100%">📡 開共讀房間（我來帶領）</button><div class="ex" style="margin-top:14px">或加入別人的共讀</div><div class="row"><input type="text" id="crin" inputmode="numeric" maxlength="7" placeholder="輸入 6 位數共讀碼" style="flex:1"><button class="btn sm" data-x="join">加入</button></div><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-x="x">關閉</button></div></div>'}
+ d.innerHTML=h;document.body.appendChild(d);
+ function close(){if(d.parentNode)d.parentNode.removeChild(d)}
+ d.onclick=function(e){var t=e.target;if(t===d){close();return}var x=t.getAttribute&&t.getAttribute('data-x');if(!x)return;
+  if(x==='x')close();else if(x==='host'){close();crHost()}else if(x==='join'){crJoin($('crin').value)}
+  else if(x==='inv'){share('📡 一起來共讀《321教會歷史》！\n點連結加入：'+crUrl(CRC.code)+'\n或打開 App 按「📡」輸入共讀碼：'+CRC.code)}
+  else if(x==='cpl')copy(crUrl(CRC.code));else if(x==='cps')copy(crUrl(CRC.code,1));
+  else if(x==='end'){close();crEnd()}else if(x==='leave'){close();crLeave()}else if(x==='back'){close();CRC.manualAt=0;if(CRC.want)crApply(CRC.want);crChip()}};
+ if(CRC.role==='host'){crCount();crLoad(['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'],function(){return typeof window.qrcode==='function'},function(ok){var b=$('crqr');if(!b)return;if(!ok){b.style.display='none';return}try{var q=qrcode(0,'M');q.addData(crUrl(CRC.code));q.make();b.innerHTML=q.createImgTag(5,10)}catch(e){b.style.display='none'}})}
+ var inp=$('crin');if(inp)inp.onkeydown=function(e){if(e.keyCode===13)crJoin(inp.value)};
+}
+$('crb').onclick=crSheet;
+function crBoot(){
+ var q=location.search,m=/[?&]join=(\d{6})/.exec(q),sc=/[?&]screen=1/.test(q);
+ if(m){setTimeout(function(){crJoin(m[1],sc);try{history.replaceState(null,'',location.pathname)}catch(e){}},600);return}
+ var k=crSS('cr321');if(k&&k.c)setTimeout(function(){if(k.r==='host')crHost(k.c,true);else crJoin(k.c,k.s)},600)}
 /* auto update */
-var APPVER='1.7.202612050652',UPD={pending:null,reg:null},UKEY='h321-';
+var APPVER='1.7.202612050729',UPD={pending:null,reg:null},UKEY='h321-';
 function busyNow(){var a=document.activeElement;
- return !!(TT.on||ASKBUSY||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
+ return !!(TT.on||ASKBUSY||(window.CR&&CR.role)||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
 function showUpdBar(){if($('updbar'))return;var d=document.createElement('div');d.id='updbar';d.className='updbar';d.textContent='已有新版本，點這裡立即更新';d.onclick=function(){applyUpdate(false)};document.body.appendChild(d)}
 function applyUpdate(hard){
  var v=UPD.pending||'x';
@@ -573,8 +738,8 @@ window.addEventListener('pageshow',function(e){if(e.persisted)checkUpdate(0)});
 setTimeout(function(){checkUpdate(0)},2500);setInterval(function(){checkUpdate(0)},1800000);
 try{if(location.search.indexOf('u=')>=0)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 /* boot */
-load();if(ST.dark&&!ST.theme){ST.theme='dark'}applyFs();applyTheme();
-Promise.all([getJSON('index.json'),getJSON('verses.json')]).then(function(r){IDX=r[0];VS=r[1];home()}).catch(function(){M.innerHTML='<div class="note warn">第一次開啟需要連上網路。</div>'});
+load();if(ST.dark&&!ST.theme){ST.theme='dark'}migrateHL();applyFs();applyTheme();applyLang();
+Promise.all([getJSON('index.json'),getJSON('verses.json'),ST.lang==='zs'?getJSON('t2s.json').then(function(m){T2S=m}).catch(function(){}):0]).then(function(r){IDX=r[0];VS=r[1];home();locNode(document.body);crBoot()}).catch(function(){M.innerHTML='<div class="note warn">第一次開啟需要連上網路。</div>'});
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){UPD.reg=r;r.addEventListener('updatefound',function(){var w=r.installing;if(w)w.addEventListener('statechange',function(){if(w.state==='installed')checkUpdate(0)})})}).catch(function(){})});
  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.t==='sw-updated')checkUpdate(0)});
  navigator.serviceWorker.addEventListener('controllerchange',function(){if(UPD.pending&&!window.__reloading&&!busyNow()){window.__reloading=true;location.reload()}})}
