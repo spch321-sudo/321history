@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw,ImageFont
 SRC='/home/claude/hist/src/all.json'
 OUT='/home/claude/hist/dist'
 APP='/home/claude/hist/app'
-VER='1.5.0'
+VER='1.5.1'
 PARTS=[
  (1,'第一部','使徒時代','聖靈建立教會'),
  (2,'第二部','教父與信經','逼迫中的見證與真理的釐清'),
