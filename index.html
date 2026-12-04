@@ -717,7 +717,7 @@ function crBoot(){
  if(m){setTimeout(function(){crJoin(m[1],sc);try{history.replaceState(null,'',location.pathname)}catch(e){}},600);return}
  var k=crSS('cr321');if(k&&k.c)setTimeout(function(){if(k.r==='host')crHost(k.c,true);else crJoin(k.c,k.s)},600)}
 /* auto update */
-var APPVER='1.7.202612050741',UPD={pending:null,reg:null},UKEY='h321-';
+var APPVER='1.7.202612050743',UPD={pending:null,reg:null},UKEY='h321-';
 function busyNow(){var a=document.activeElement;
  return !!(TT.on||ASKBUSY||(window.CR&&CR.role)||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
 function showUpdBar(){if($('updbar'))return;var d=document.createElement('div');d.id='updbar';d.className='updbar';d.textContent='已有新版本，點這裡立即更新';d.onclick=function(){applyUpdate(false)};document.body.appendChild(d)}
