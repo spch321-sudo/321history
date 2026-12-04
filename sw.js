@@ -1,4 +1,4 @@
-var V='h321-1.2.1';
+var V='h321-1.3.0';
 var CORE=['./','img/cover-tc.jpg','index.html','index.json','verses.json','manifest.json','icon-192.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k.indexOf('h321-')===0}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});

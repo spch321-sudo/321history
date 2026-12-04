@@ -19,6 +19,8 @@ def load(d='/home/claude/usfm'):
                 t=re.sub(r'\\[a-z0-9]+\*?','',t)
                 t=t.replace('上帝','神').replace('着','著').strip() if False else t.replace('上帝','神').strip()
                 bk.setdefault(ch,{})[int(m.group(1))]=t
+                if m.group(2):
+                    for _x in range(int(m.group(1))+1,int(m.group(2))+1): bk[ch][_x]=''
             elif ln and not ln.startswith('\\') and ch and bk.get(ch):
                 pass
         db[ab]=bk

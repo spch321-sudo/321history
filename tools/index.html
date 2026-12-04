@@ -183,13 +183,14 @@ function vCore(L){
  var c=L.core,h='';
  h+='<div class="row"><button class="btn sm'+(HLMODE?'':' ghost')+'" id="hlb">🖍 畫線：'+(HLMODE?'開（點句子標記）':'關')+'</button></div>';
  h+=sec('① 時代與地圖','<p>'+sents(c.map,'m',L.n)+'</p>');
- h+=sec('② 故事','<p>'+sents(c.story,'s',L.n)+'</p>');
- h+=sec('③ 大綱',ul(c.outline));
- h+=sec('④ 看見神的作為','<p>'+sents(c.god,'g',L.n)+'</p>'+refs(c.godv));
- h+=sec('⑤ 看見人的光景','<p>'+sents(c.man,'p',L.n)+'</p>');
- h+=sec('⑥ 歷史的鏡子三問',ul(c.mirror));
- h+=sec('⑦ 生命應用',ul(c.apply));
- h+=sec('⑧ 下一課','<p>'+rich(c.next)+'</p>');
+ if(c.scene){h+=sec('② 歷史現場',c.scene.map(function(p,i){return '<p>'+sents(p,'c'+i+'_',L.n)+'</p>'}).join(''))}
+ h+=sec((c.scene?'③ 重點回顧':'② 故事'),'<p>'+sents(c.story,'s',L.n)+'</p>');
+ h+=sec((c.scene?'④':'③')+' 大綱',ul(c.outline));
+ h+=sec((c.scene?'⑤':'④')+' 看見神的作為','<p>'+sents(c.god,'g',L.n)+'</p>'+refs(c.godv));
+ h+=sec((c.scene?'⑥':'⑤')+' 看見人的光景','<p>'+sents(c.man,'p',L.n)+'</p>');
+ h+=sec((c.scene?'⑦':'⑥')+' 歷史的鏡子三問',ul(c.mirror));
+ h+=sec((c.scene?'⑧':'⑦')+' 生命應用',ul(c.apply));
+ h+=sec((c.scene?'⑨':'⑧')+' 下一課','<p>'+rich(c.next)+'</p>');
  h+=sec('我的筆記','<textarea id="nt" placeholder="寫下這一課神對我說的話…">'+esc(ST.notes[L.n]||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn sm ghost" id="rd">🔊 朗讀故事</button><button class="btn sm ghost" id="ask">🤖 問小智</button></div><div id="aib"></div>');
  return h;
 }
@@ -223,14 +224,15 @@ function vSermon(L){
  h+=sec('講題：'+esc(s.t),refs(s.v));
  h+=sec('開場','<p>'+rich(s.open)+'</p>');
  if(s.body){
-  s.pts.forEach(function(p,i){h+=sec((i+1)+'. '+rich(p),'<p>'+rich(s.body[i]||'')+'</p>')});
+  s.pts.forEach(function(p,i){h+=sec((i+1)+'. '+rich(p),String(s.body[i]||'').split('\n\n').map(function(t){return '<p>'+rich(t)+'</p>'}).join(''))});
+  if(s.app)h+=sec('321 應用','<p>'+rich(s.app)+'</p>');
   h+=sec('結語與禱告','<p>'+rich(s.close||'')+'</p>');
   h+='<div class="row"><button class="btn sm ghost" id="rds">🔊 朗讀全文</button></div><div class="note">經文可點開看和合本全文；引用的史實依教師本分級，教學時請依分級說話。</div>';
  }else{
   s.pts.forEach(function(p,i){h+='<div class="card"><p>'+(i+1)+'. '+rich(p)+'</p></div>'});
   h+='<div class="note warn">本課講章待主耀定稿。</div>';
  }
- setTimeout(function(){var b=$('rds');if(b)b.onclick=function(){speak([s.open].concat(s.body||[],[s.close||'']).join('\n'))}},0);
+ setTimeout(function(){var b=$('rds');if(b)b.onclick=function(){speak([s.open].concat(s.body||[],[s.app||'',s.close||'']).join('\n'))}},0);
  return h;
 }
 /* ---- eval ---- */

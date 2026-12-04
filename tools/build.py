@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw,ImageFont
 SRC='/home/claude/hist/src/all.json'
 OUT='/home/claude/hist/dist'
 APP='/home/claude/hist/app'
-VER='1.2.1'
+VER='1.3.0'
 PARTS=[
  (1,'第一部','使徒時代','聖靈建立教會'),
  (2,'第二部','教父與信經','逼迫中的見證與真理的釐清'),
@@ -34,7 +34,8 @@ for m in pat.finditer(s):
     for x in range(v,e+1):
         t=db.get(b,{}).get(c,{}).get(x)
         if t is None: missing.append('%s %d:%d'%(b,c,x));continue
-        verses['%s %d:%d'%(b,c,x)]=clean(t)
+        
+        if t: verses['%s %d:%d'%(b,c,x)]=clean(t)
 print('verses',len(verses),'missing',sorted(set(missing)))
 json.dump(verses,open(OUT+'/verses.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 idx={'v':VER,'parts':[{'p':p,'name':a,'t':b,'sub':c} for p,a,b,c in PARTS],'lessons':[]}
