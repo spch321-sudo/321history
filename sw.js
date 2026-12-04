@@ -1,7 +1,7 @@
-var V='h321-1.7.202612050748';
+var V='h321-1.7.202612050750';
 var CORE=['./','img/cover-tc.jpg','index.html','index.json','verses.json','manifest.json','icon-192.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(r){if(r&&r.ok)return c.put(u,r)}).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k.indexOf('h321-')===0}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}).then(function(){return self.clients.matchAll({type:'window'})}).then(function(cs){cs.forEach(function(c){c.postMessage({t:'sw-updated',v:'1.7.202612050748'});if(c.visibilityState==='hidden'){try{c.navigate(c.url)}catch(x){}}})}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k.indexOf('h321-')===0}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}).then(function(){return self.clients.matchAll({type:'window'})}).then(function(cs){cs.forEach(function(c){c.postMessage({t:'sw-updated',v:'1.7.202612050750'});if(c.visibilityState==='hidden'){try{c.navigate(c.url)}catch(x){}}})}))});
 self.addEventListener('message',function(e){if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('fetch',function(e){
  var r=e.request;if(r.method!=='GET')return;
