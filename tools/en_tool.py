@@ -47,6 +47,8 @@ def apply(n):
     miss=[i for i in range(len(lv)) if i not in tr]
     for i,(p,s) in enumerate(lv):
         if i in tr:setp(L,p,tr[i])
+    for q in L.get('quiz',[]):
+        if isinstance(q,dict) and q.get('g')=='應用':q['g']='Application'
     json.dump(L,open(EN+'/L%02d.json'%n,'w',encoding='utf-8'),ensure_ascii=False)
     print('L%d leaves %d missing %d'%(n,len(lv),len(miss)),miss[:10])
 if __name__=='__main__':
