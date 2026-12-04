@@ -220,19 +220,37 @@ function ansText(q){
  return q.o.map(function(p){return p[0]+'＝'+p[1]}).join('；');
 }
 function vSermon(L){
- var s=L.sermon,h='';
- h+=sec('講題：'+esc(s.t),refs(s.v));
- h+=sec('開場','<p>'+rich(s.open)+'</p>');
- if(s.body){
-  s.pts.forEach(function(p,i){h+=sec((i+1)+'. '+rich(p),String(s.body[i]||'').split('\n\n').map(function(t){return '<p>'+rich(t)+'</p>'}).join(''))});
-  if(s.app)h+=sec('321 應用','<p>'+rich(s.app)+'</p>');
-  h+=sec('結語與禱告','<p>'+rich(s.close||'')+'</p>');
-  h+='<div class="row"><button class="btn sm ghost" id="rds">🔊 朗讀全文</button></div><div class="note">經文可點開看和合本全文；引用的史實依教師本分級，教學時請依分級說話。</div>';
- }else{
-  s.pts.forEach(function(p,i){h+='<div class="card"><p>'+(i+1)+'. '+rich(p)+'</p></div>'});
-  h+='<div class="note warn">本課講章待主耀定稿。</div>';
+ var s=L.sermon,h='',full='',tx=[];
+ if(s.full&&s.full.length){
+  s.full.forEach(function(t){
+   if(t.indexOf('## ')===0){full+='<h3 style="margin:18px 0 6px;font-size:1.08em">'+rich(t.slice(3))+'</h3>'}
+   else{full+='<p>'+rich(t)+'</p>';tx.push(t)}
+  });
  }
- setTimeout(function(){var b=$('rds');if(b)b.onclick=function(){speak([s.open].concat(s.body||[],[s.app||'',s.close||'']).join('\n'))}},0);
+ var out='';
+ out+=sec('講題：'+esc(s.t),refs(s.v));
+ out+=sec('開場','<p>'+rich(s.open)+'</p>');
+ if(s.body){
+  s.pts.forEach(function(p,i){out+=sec((i+1)+'. '+rich(p),String(s.body[i]||'').split('\n\n').map(function(t){return '<p>'+rich(t)+'</p>'}).join(''))});
+  if(s.app)out+=sec('321 應用','<p>'+rich(s.app)+'</p>');
+  out+=sec('結語與禱告','<p>'+rich(s.close||'')+'</p>');
+ }else{
+  s.pts.forEach(function(p,i){out+='<div class="card"><p>'+(i+1)+'. '+rich(p)+'</p></div>'});
+  out+='<div class="note warn">本課講章待主耀定稿。</div>';
+ }
+ if(full){
+  h+='<div class="row" style="margin-bottom:10px"><button class="btn sm" id="smF">逐字稿</button><button class="btn sm ghost" id="smO">大綱版</button></div>';
+  h+='<div id="smFv"><div class="card"><h3 style="margin-top:0">講題：'+esc(s.t)+'</h3>'+full+'</div></div><div id="smOv" style="display:none">'+out+'</div>';
+ }else h+=out;
+ h+='<div class="row"><button class="btn sm ghost" id="rds">🔊 朗讀全文</button></div><div class="note">經文可點開看和合本全文；引用的史實依教師本分級，教學時請依分級說話。</div>';
+ setTimeout(function(){
+  var b=$('rds'),F=$('smF'),O=$('smO'),mode='f';
+  if(F&&O){
+   F.onclick=function(){mode='f';$('smFv').style.display='';$('smOv').style.display='none';F.className='btn sm';O.className='btn sm ghost'};
+   O.onclick=function(){mode='o';$('smFv').style.display='none';$('smOv').style.display='';O.className='btn sm';F.className='btn sm ghost'};
+  }
+  if(b)b.onclick=function(){speak((mode==='f'&&tx.length?tx:[s.open].concat(s.body||[],[s.app||'',s.close||''])).join('\n'))};
+ },0);
  return h;
 }
 /* ---- eval ---- */
