@@ -5,7 +5,8 @@ from PIL import Image,ImageDraw,ImageFont
 SRC='/home/claude/hist/src/all.json'
 OUT='/home/claude/hist/dist'
 APP='/home/claude/hist/app'
-VER='1.6.1'
+import time
+VER='1.7.'+time.strftime('%Y%m%d%H%M')
 PARTS=[
  (1,'第一部','使徒時代','聖靈建立教會'),
  (2,'第二部','教父與信經','逼迫中的見證與真理的釐清'),
@@ -43,7 +44,8 @@ for L in d:
     idx['lessons'].append({k:L[k] for k in ('n','part','t','era','axis') }|({'draft':True} if L.get('draft') else {}))
     json.dump(L,open(OUT+'/L%02d.json'%L['n'],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 json.dump(idx,open(OUT+'/index.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-shutil.copy(APP+'/index.html',OUT+'/index.html')
+open(OUT+'/index.html','w',encoding='utf-8').write(open(APP+'/index.html',encoding='utf-8').read().replace('@@VER@@',VER))
+open(OUT+'/version.json','w').write('{"v":"%s"}'%VER)
 sw=open(APP+'/sw.js',encoding='utf-8').read().replace('__VER__',VER)
 open(OUT+'/sw.js','w',encoding='utf-8').write(sw)
 shutil.copy(APP+'/manifest.json',OUT+'/manifest.json')
