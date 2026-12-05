@@ -98,7 +98,7 @@ header{gap:2px;padding-left:8px;padding-right:8px}header h1{font-size:.95em;min-
 </style>
 </head>
 <body>
-<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fm" aria-label="縮小字體">A−</button><button id="fp" aria-label="放大字體">A＋</button><button id="dk" aria-label="切換主題">☾</button><button id="lg" aria-label="語言">繁</button><button id="hrd" aria-label="朗讀課程簡介" style="display:none">🔊</button><button id="crb" aria-label="共讀">📡</button></header>
+<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fs" aria-label="字級">Aa</button><button id="hrd" aria-label="朗讀" style="display:none">🔊</button><button id="dk" aria-label="切換主題">☾</button><button id="lg" aria-label="語言">繁</button><button id="crb" aria-label="共讀">📡</button></header>
 <main id="m"></main><div id="spk"><span id="spt"></span><button id="spp" aria-label="停止">■</button></div>
 <nav class="tabs" id="nav">
 <button data-t="home" class="on"><b>📖</b>課程</button>
@@ -192,7 +192,7 @@ function showRef(r){
 }
 document.addEventListener('click',function(e){var t=e.target;if(t.classList&&t.classList.contains('ref')){showRef(t.getAttribute('data-r'))}});
 function refs(arr){return '<div>'+arr.map(function(r){return '<span class="ref" data-r="'+esc(r.replace(/–/,'-'))+'">'+esc(r)+'</span>'}).join('　')+'</div>'}
-function setTitle(t,back){$('ttl').textContent=t;$('back').style.display=back?'':'none';$('hrd').style.display=(t==='321教會歷史'&&!back)?'':'none'}
+function setTitle(t,back){$('ttl').textContent=t;$('back').style.display=back?'':'none';$('hrd').style.display=(back||t==='321教會歷史')?'':'none'}
 function applyFs(){document.documentElement.style.setProperty('--fs',ST.fs+'px')}
 /* progress */
 function isDone(n){var s=ST.L[n];if(!s)return false;return s.q!==null&&s.q>=CFG.pass&&hwMustDone(n)}
@@ -217,8 +217,7 @@ function home(){
  h+='<div class="note">史料誠實：本課程的年代、人名、引文皆標示可靠度（A 確定／B 學者多主張／C 傳說），教師本附有待核實清單。</div>';
  M.innerHTML=h;
  $('go').onclick=function(){openLesson(nx)};
- $('hrd').onclick=function(){var nl=IDX.lessons[nx-1]||{};speak(isEn()?('Seeing God at work in church history. Jesus is my example, the Bible is my standard, the Holy Spirit is my guide. Forty lessons in eight parts. Next up: Lesson '+nx+', '+(nl.t||'')+'.'):('看見神在教會歷史中的作為。耶穌是我的榜樣，聖經是我的準則，聖靈是我的引導。全課程共四十課，分八個部分。接下來是第 '+nx+' 課，'+(nl.t||'')+'。'),'321教會歷史')};
- [].forEach.call(M.querySelectorAll('.les'),function(e){e.onclick=function(){openLesson(+e.getAttribute('data-n'))}});
+  [].forEach.call(M.querySelectorAll('.les'),function(e){e.onclick=function(){openLesson(+e.getAttribute('data-n'))}});
  function setP(el,c){var k=el.getAttribute('data-p');ST.pc[k]=c;el.classList.toggle('c',c);el.setAttribute('aria-expanded',!c);var b=$('pb'+k);if(b)b.classList.toggle('c',c)}
  [].forEach.call(M.querySelectorAll('.part'),function(e){e.onclick=function(){setP(e,!e.classList.contains('c'));save()}});
  $('pall').onclick=function(){[].forEach.call(M.querySelectorAll('.part'),function(e){setP(e,false)});save()};
@@ -626,8 +625,11 @@ function setNav(){[].forEach.call($('nav').querySelectorAll('button'),function(b
 function go(t){stopSpeak();tab=t;cur=null;setNav();window.scrollTo(0,0);({home:home,tl:timeline,ppl:people,me:me})[t]()}
 $('nav').onclick=function(e){var b=e.target;while(b&&b.tagName!=='BUTTON')b=b.parentNode;if(b)go(b.getAttribute('data-t'))};
 $('back').onclick=function(){go('home')};
-$('fm').onclick=function(){ST.fs=Math.max(15,ST.fs-1);save();applyFs();toast('字級 '+ST.fs)};
-$('fp').onclick=function(){ST.fs=Math.min(30,ST.fs+1);save();applyFs();toast('字級 '+ST.fs)};
+var FSZ=[16,18,21,24,28];
+$('hrd').onclick=function(){var t;
+ if(cur!==null){var B=$('body');if(!B)return;var c=B.cloneNode(true);[].forEach.call(c.querySelectorAll('textarea,button,script,style'),function(e){e.parentNode.removeChild(e)});t=(c.textContent||'').replace(/\s+/g,' ').replace(/[✎①-⑩]/g,'').slice(0,9000);speak(t,$('ttl').textContent)}
+ else{var nx=nextLesson(),nl=IDX.lessons[nx-1]||{};speak(isEn()?('Seeing God at work in church history. Jesus is my example, the Bible is my standard, the Holy Spirit is my guide. Forty lessons in eight parts. Next up: Lesson '+nx+', '+(nl.t||'')+'.'):('看見神在教會歷史中的作為。耶穌是我的榜樣，聖經是我的準則，聖靈是我的引導。全課程共四十課，分八個部分。接下來是第 '+nx+' 課，'+(nl.t||'')+'。'),'321教會歷史')}};
+$('fs').onclick=function(){var i=FSZ.indexOf(ST.fs);i=(i+1)%FSZ.length;if(i<0)i=0;ST.fs=FSZ[i];save();applyFs();toast((isEn()?'Text size ':'字級 ')+(i+1)+'/'+FSZ.length)};
 var THEMES=['','dark','sepia'],THN=['明亮','深色','護眼'];
 function applyTheme(){var b=document.body;b.classList.remove('dark');b.classList.remove('sepia');var t=ST.theme||'';if(t)b.classList.add(t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='dark'?'#0f0c09':'#3b2a1a')}
 $('lg').onclick=function(){var o=['zh','zs','en'],n=o[(o.indexOf(ST.lang||'zh')+1)%3];setLang(n);toast({zh:'繁體中文',zs:'简体中文',en:'English（介面；課文仍為中文）'}[n])};
@@ -727,7 +729,7 @@ function crBoot(){
  if(m){setTimeout(function(){crJoin(m[1],sc);try{history.replaceState(null,'',location.pathname)}catch(e){}},600);return}
  var k=crSS('cr321');if(k&&k.c)setTimeout(function(){if(k.r==='host')crHost(k.c,true);else crJoin(k.c,k.s)},600)}
 /* auto update */
-var APPVER='1.7.202612051337',UPD={pending:null,reg:null},UKEY='h321-';
+var APPVER='1.7.202612051339',UPD={pending:null,reg:null},UKEY='h321-';
 function busyNow(){var a=document.activeElement;
  return !!(TT.on||ASKBUSY||(window.CR&&CR.role)||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
 function showUpdBar(){if($('updbar'))return;var d=document.createElement('div');d.id='updbar';d.className='updbar';d.textContent='已有新版本，點這裡立即更新';d.onclick=function(){applyUpdate(false)};document.body.appendChild(d)}
