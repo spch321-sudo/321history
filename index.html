@@ -98,7 +98,7 @@ header{gap:2px;padding-left:8px;padding-right:8px}header h1{font-size:.95em;min-
 </style>
 </head>
 <body>
-<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fm" aria-label="縮小字體">A−</button><button id="fp" aria-label="放大字體">A＋</button><button id="dk" aria-label="切換主題">☾</button><button id="lg" aria-label="語言">繁</button><button id="crb" aria-label="共讀">📡</button></header>
+<header><button id="back" style="display:none" aria-label="返回">‹</button><h1 id="ttl">321教會歷史</h1><button id="fm" aria-label="縮小字體">A−</button><button id="fp" aria-label="放大字體">A＋</button><button id="dk" aria-label="切換主題">☾</button><button id="lg" aria-label="語言">繁</button><button id="hrd" aria-label="朗讀課程簡介" style="display:none">🔊</button><button id="crb" aria-label="共讀">📡</button></header>
 <main id="m"></main><div id="spk"><span id="spt"></span><button id="spp" aria-label="停止">■</button></div>
 <nav class="tabs" id="nav">
 <button data-t="home" class="on"><b>📖</b>課程</button>
@@ -138,7 +138,7 @@ var ENX2={'321教會歷史':'321 Church History','① 時代與地圖':'① Era 
 for(var _k in ENX2)ENX[_k]=ENX2[_k];
 ENX['大綱']='Outline';ENX['時代與地圖']='Era and map';ENX['歷史現場']='The scene';ENX['故事']='The story';ENX['重點回顧']='Key review';ENX['🔊 朗讀故事']='🔊 Read the story aloud';ENX['🤖 問小智']='🤖 Ask Xiaozhi';
 var ENR=[[/^完成 (\d+) \/ 40 課　見證人 (\d+) 位$/,'$1 / 40 lessons done · $2 witnesses'],[/^測驗平均 (.+) \/ 8（已測 (\d+) 課）$/,'Quiz average $1 / 8 ($2 lessons tested)'],[/^第 (\d+) 課　見證人$/,'Lesson $1 witnesses'],[/^本次 (\d+) \/ 8$/,'This time $1 / 8'],[/^已有 (\d+) 人加入$/,'$1 joined'],[/^共讀 (\d+) · (\d+) 人$/,'Room $1 · $2'],[/^最佳 (\d+) \/ 8$/,'Best $1 / 8'],[/^(\d+)\/(\d+)　(.*)$/,'$1/$2　$3'],[/^朗讀中 (\d+)\/(\d+)$/,'Reading $1/$2'],[/^字級 (\d+)$/,'Font size $1'],[/^小智對象：(.+)$/,'Xiaozhi audience: $1'],[/^你：/,'You: '],[/^已完成 (\d+) \/ 40 課$/,'$1 / 40 lessons done'],[/^繼續：第 (\d+) 課$/,'Continue: lesson $1'],[/^第 (\d+) 課$/,'Lesson $1'],[/^你：/,'You: ']];
-ENX['🔊 朗讀課程簡介']='🔊 Read the course intro aloud';ENX['下一課']='Next lesson';ENX['傳給家人']='Send to family';ENX['🔊 朗讀全文']='🔊 Read the full text aloud';ENX['自評卡']='Self-rating card';ENX['看見']='See';ENX['聽見']='Hear';ENX['想明白']='Understand';ENX['能講出來']='Can tell it';ENX['願意行']='Willing to act';ENX['🧑 成人']='🧑 Adult';ENX['🧒 青少年']='🧒 Teen';ENX['🧸 兒童']='🧸 Child';ENX['🌱 慕道友']='🌱 Seeker';
+ENX['朗讀課程簡介']='Read the course intro aloud';ENX['下一課']='Next lesson';ENX['傳給家人']='Send to family';ENX['🔊 朗讀全文']='🔊 Read the full text aloud';ENX['自評卡']='Self-rating card';ENX['看見']='See';ENX['聽見']='Hear';ENX['想明白']='Understand';ENX['能講出來']='Can tell it';ENX['願意行']='Willing to act';ENX['🧑 成人']='🧑 Adult';ENX['🧒 青少年']='🧒 Teen';ENX['🧸 兒童']='🧸 Child';ENX['🌱 慕道友']='🌱 Seeker';
 ENX['史料誠實：本課程的年代、人名、引文皆標示可靠度（A 確定／B 學者多主張／C 傳說），教師本附有待核實清單。']='Honesty about sources: dates, names and quotations in this course are marked with a reliability grade (A certain / B held by many scholars / C tradition), and the teacher book includes a list of items to verify.';
 ENX['A＝經文或公認確定；B＝學者多主張；C＝傳說，只作參考。']='A = Scripture or generally accepted as certain; B = held by many scholars; C = tradition, for reference only.';
 ENX['【必做・繁殖任務】完成才算本課完成。']='[Required: multiplication task] The lesson counts as complete only when this is done.';
@@ -192,7 +192,7 @@ function showRef(r){
 }
 document.addEventListener('click',function(e){var t=e.target;if(t.classList&&t.classList.contains('ref')){showRef(t.getAttribute('data-r'))}});
 function refs(arr){return '<div>'+arr.map(function(r){return '<span class="ref" data-r="'+esc(r.replace(/–/,'-'))+'">'+esc(r)+'</span>'}).join('　')+'</div>'}
-function setTitle(t,back){$('ttl').textContent=t;$('back').style.display=back?'':'none'}
+function setTitle(t,back){$('ttl').textContent=t;$('back').style.display=back?'':'none';$('hrd').style.display=(t==='321教會歷史'&&!back)?'':'none'}
 function applyFs(){document.documentElement.style.setProperty('--fs',ST.fs+'px')}
 /* progress */
 function isDone(n){var s=ST.L[n];if(!s)return false;return s.q!==null&&s.q>=CFG.pass&&hwMustDone(n)}
@@ -205,7 +205,6 @@ function home(){
  var dc=doneCount(),nx=nextLesson(),h='';
  h+='<img src="img/cover-tc.jpg" alt="321教會歷史" style="width:100%;border-radius:16px;margin:2px 0 12px;display:block"><div class="hero"><h2>看見神在教會歷史中的作為</h2><p>耶穌是我的榜樣・聖經是我的準則・聖靈是我的引導</p><div class="bar"><i style="width:'+(dc/40*100)+'%"></i></div><p>已完成 '+dc+' / 40 課</p><button class="btn" id="go" style="background:#e8c36a;color:#3b2a1a">'+(dc?'繼續：第 '+nx+' 課':'從第 1 課開始')+'</button></div>';
  ST.pc=ST.pc||{};var cp=(IDX.lessons[nx-1]||{}).part,p;
- h+='<div class="row" style="margin:0 0 10px"><button class="btn sm ghost" id="hrd">🔊 朗讀課程簡介</button></div>';
  h+='<div class="ptool"><button id="pall">全部展開</button><button id="pnone">全部收合</button></div>';
  for(p=0;p<IDX.parts.length;p++){
   var pp=IDX.parts[p],col=(pp.p in ST.pc)?!!ST.pc[pp.p]:(pp.p!==cp),pd=0,pt=0;
@@ -728,7 +727,7 @@ function crBoot(){
  if(m){setTimeout(function(){crJoin(m[1],sc);try{history.replaceState(null,'',location.pathname)}catch(e){}},600);return}
  var k=crSS('cr321');if(k&&k.c)setTimeout(function(){if(k.r==='host')crHost(k.c,true);else crJoin(k.c,k.s)},600)}
 /* auto update */
-var APPVER='1.7.202612051333',UPD={pending:null,reg:null},UKEY='h321-';
+var APPVER='1.7.202612051337',UPD={pending:null,reg:null},UKEY='h321-';
 function busyNow(){var a=document.activeElement;
  return !!(TT.on||ASKBUSY||(window.CR&&CR.role)||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
 function showUpdBar(){if($('updbar'))return;var d=document.createElement('div');d.id='updbar';d.className='updbar';d.textContent='已有新版本，點這裡立即更新';d.onclick=function(){applyUpdate(false)};document.body.appendChild(d)}
