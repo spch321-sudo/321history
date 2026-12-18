@@ -245,7 +245,7 @@ function homeP(){
  h+='<div class="card" style="margin:10px 0"><b>我的進度</b><div class="bar"><i style="width:'+(dc/40*100)+'%"></i></div><p style="margin:4px 0 0;font-size:.9em;color:var(--sub)">已完成 '+dc+' / 40 課</p></div>';
  h+='<div class="hm-cta"><button class="gold" id="hgo">'+(dc?'繼續：第 '+nx+' 課':'從第 1 課開始')+'</button><button id="hls">看全部 40 課</button></div>';
  h+='<div class="hm-card"><p><b>'+(en?'321 Xueshenyuan · Church History':'321學神院・教會歷史')+'</b><br>'+(en?'Walk through two thousand years of church history and see how God chose, used and built His people in every age. Then compare yourself with the 321 vision, learn God and live out the life of Christ. 40 lessons in eight parts.':'走過兩千年教會歷史，看見神如何在每個時代揀選人、使用人、建立祂的教會；再用321理念對照自己，學神、活出基督的生命。全課程 40 課，分八個部分。')+'</p></div>';
- h+='<div class="hm-card"><p><b>'+(en?'About the Fellowship':'認識空中團契')+'</b></p><p>'+(en?'Kingdom 321 Air Fellowship connects God-fearing believers around the world. Every day we study the truth of Scripture and the 321 vision online, and live out the life of Christ.':'國度321空中團契連結世界各國敬虔愛神的人，每天在線上學習聖經真理與321理念，活出基督的生命。')+'</p><div class="hm-tri"><div><b>'+(en?'3 Foundations':'三個基礎')+'</b>'+(en?'Jesus my example<br>Bible my standard<br>Spirit my guide':'耶穌是榜樣<br>聖經是準則<br>聖靈是引導')+'</div><div><b>'+(en?'2 Cores':'二個核心')+'</b>'+(en?'Let Jesus reign<br>All glory to Jesus':'讓耶穌作王<br>榮耀歸給耶穌')+'</div><div><b>'+(en?'1 Purpose':'一個目的')+'</b>'+(en?'Build God’s system':'建立屬神的體系')+'</div></div></div>';
+ h+='<div class="hm-card"><p><b>'+(en?'About the Fellowship':'認識空中團契')+'</b></p><p>'+(en?'Kingdom 321 Air Fellowship connects God-fearing believers around the world. Every day we study the truth of Scripture and the 321 vision online, and live out the life of Christ.':'國度321空中團契連結世界各國敬虔愛神的人，每天在線上學習聖經真理與321理念，活出基督的生命。')+'</p><div class="hm-tri"><div><b>'+(en?'3 Foundations':'三個基礎')+'</b>'+(en?'Jesus my example<br>Bible my standard<br>Spirit my guide':'耶穌是榜樣<br>聖經是準則<br>聖靈是引導')+'</div><div><b>'+(en?'2 Cores':'二個核心')+'</b>'+(en?'Let Jesus reign<br>Jesus receives all the glory':'讓耶穌作王<br>讓耶穌得到一切榮耀')+'</div><div><b>'+(en?'1 Purpose':'一個目的')+'</b>'+(en?'Build God’s system':'建立屬神的體系')+'</div></div></div>';
  h+=fellowCard();
  M.innerHTML=h;
  $('hgo').onclick=function(){openLesson(nx)};$('hls').onclick=function(){go('home')};
@@ -780,7 +780,7 @@ function crBoot(){
  if(m){setTimeout(function(){crJoin(m[1],sc);try{history.replaceState(null,'',location.pathname)}catch(e){}},600);return}
  var k=crSS('cr321');if(k&&k.c)setTimeout(function(){if(k.r==='host')crHost(k.c,true);else crJoin(k.c,k.s)},600)}
 /* auto update */
-var APPVER='1.7.202612180902',UPD={pending:null,reg:null},UKEY='h321-';
+var APPVER='1.7.202612181001',UPD={pending:null,reg:null},UKEY='h321-';
 function busyNow(){var a=document.activeElement;
  return !!(TT.on||ASKBUSY||(window.CR&&CR.role)||document.querySelector('.mod')||(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text'))&&a.value))}
 function showUpdBar(){if($('updbar'))return;var d=document.createElement('div');d.id='updbar';d.className='updbar';d.textContent='已有新版本，點這裡立即更新';d.onclick=function(){applyUpdate(false)};document.body.appendChild(d)}
