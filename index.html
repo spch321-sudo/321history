@@ -1359,7 +1359,7 @@ function crBoot(){
 /* auto update（主耀定義）：偵測（載入、回前景、每 30 分，version.json＋reg.update()）→ 空閒自動套用；
    忙碌（朗讀、錄影、美圖工作室、輸入框有未存內容、小智回答中、共讀中）只顯示更新條，忙完自動套用。
    防無限重整：記號雙存（sessionStorage＋localStorage 附時間，30 分鐘有效）＋總煞車（2 分鐘內自動重整超過 2 次就停，只留更新條）。 */
-var APPVER='1.8.202612220730-up1205-st1205-pn1220-gn1220bc-bg1221h-rs1222',UPD={pending:null,reg:null},UKEY='hist321-',AUK='hist321.au',AU_TTL=1800000,AU_BRAKE_N=2,AU_BRAKE_MS=120000;
+var APPVER='1.8.202612220730-up1205-st1205-pn1220-gn1220bc-bg1221h-rs1222-pn1222',UPD={pending:null,reg:null},UKEY='hist321-',AUK='hist321.au',AU_TTL=1800000,AU_BRAKE_N=2,AU_BRAKE_MS=120000;
 function auGet(st){var o=null;try{o=JSON.parse(st.getItem(AUK)||'null')}catch(e){o=null}return o&&typeof o==='object'?o:null}
 function auRead(){
  var a=null,b=null,now=Date.now();
