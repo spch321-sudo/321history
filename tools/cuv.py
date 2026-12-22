@@ -6,11 +6,11 @@ def load(d='/home/claude/usfm'):
     for ab,code in BOOKS:
         fs=glob.glob(os.path.join(d,'*-'+code+'cmn-cu89t.usfm'))
         if not fs: continue
-        ch=0; bk={}
+        ch=0; bk={}; cur=0
         for ln in open(fs[0],encoding='utf-8'):
             ln=ln.rstrip('\n')
             m=re.match(r'\\c (\d+)',ln)
-            if m: ch=int(m.group(1)); continue
+            if m: ch=int(m.group(1)); cur=0; continue
             m=re.match(r'\\v (\d+)(?:-(\d+))? (.*)',ln)
             if m:
                 t=m.group(3)
@@ -18,10 +18,17 @@ def load(d='/home/claude/usfm'):
                 t=re.sub(r'\\(?:pn|add|nd|wj|qt|k|tl|sc)\*?','',t)
                 t=re.sub(r'\\[a-z0-9]+\*?','',t)
                 t=t.replace('上帝','神').replace('着','著').strip() if False else t.replace('上帝','神').strip()
-                bk.setdefault(ch,{})[int(m.group(1))]=t
+                bk.setdefault(ch,{})[int(m.group(1))]=t;cur=int(m.group(1))
                 if m.group(2):
                     for _x in range(int(m.group(1))+1,int(m.group(2))+1): bk[ch][_x]=''
-            elif ln and not ln.startswith('\\') and ch and bk.get(ch):
-                pass
+            else:
+                m2=re.match(r'\\(q[0-9]?|p|m)\s+(.+)',ln)
+                if m2 and ch and bk.get(ch) and cur:
+                    t=m2.group(2)
+                    t=re.sub(r'\\f .*?\\f\*','',t)
+                    t=re.sub(r'\\(?:pn|add|nd|wj|qt|k|tl|sc)\*?','',t)
+                    t=re.sub(r'\\[a-z0-9]+\*?','',t)
+                    t=t.replace('上帝','神').strip()
+                    if t: bk[ch][cur]=(bk[ch].get(cur,'')+t)
         db[ab]=bk
     return db
