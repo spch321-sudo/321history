@@ -253,7 +253,7 @@ function act(b) {
   else if (a === 'photo') $('#cphotoIn').click();
   else if (a === 'nophoto') { photoImg = null; paintLite(true); }
   else if (a === 'save') { if (!cardImg) return; if (isIOS()) { holdSave(); return; } var bl = cardBlob(cardImg), u = URL.createObjectURL(bl), el = document.createElement('a'); el.href = u; el.download = '321history-card.' + cardExt(); document.body.appendChild(el); el.click(); setTimeout(function () { URL.revokeObjectURL(u); el.parentNode.removeChild(el); }, 1500); }
-  else if (a === 'share') { if (!cardImg) return; try { var f = new File([cardBlob(cardImg)], '321history-card.' + cardExt(), { type: cardExt() === 'jpg' ? 'image/jpeg' : 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: studio.ref || '' }).catch(function () {}); return; } } catch (e) {} if (isIOS()) holdSave(); else act({ getAttribute: function (k) { return k === 'data-act' ? 'save' : null; } }); }
+  else if (a === 'share') { if (!cardImg) return; try { var f = new File([cardBlob(cardImg)], '321history-card.' + cardExt(), { type: cardExt() === 'jpg' ? 'image/jpeg' : 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } } catch (e) {} if (isIOS()) holdSave(); else act({ getAttribute: function (k) { return k === 'data-act' ? 'save' : null; } }); }
 }
 function chipSync(b) { $$('[data-act="' + b.getAttribute('data-act') + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
 /* ===== media.js：小智寫祝福、配樂、錄音／卡片影片／自拍影片、我的作品（簡易版內才載入）===== */
